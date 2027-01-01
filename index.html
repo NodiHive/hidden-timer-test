@@ -277,15 +277,20 @@
     const video = document.getElementById('main-video');
     const soundBtn = document.getElementById('sound-btn');
 
-    const sequence = [
-      'Intro.mp4',
-      'Time_now.mp4',
-      'Good.mp4',
-      'WAITING-2.MP4',
+    // Play once, then loop the rest
+    const introSequence = ['Intro.mp4', 'Time_now.mp4'];
+    const loopSequence = [
+      'Watching.mp4',
       'Kgng.mp4',
-      'Watching.mp4'
+      'Watching.mp4',
+      'Good.mp4',
+      'Time_again.mp4',
+      'Dont_fight.mp4'
     ];
-    let seqIndex = 0;
+
+    let introIndex = 0;
+    let loopIndex = 0;
+    let inLoop = false;
     let sequenceStarted = false;
     let sequenceEndTime = 0;
     let soundEnabled = false;
@@ -295,7 +300,19 @@
         video.pause();
         return;
       }
-      const src = sequence[seqIndex % sequence.length];
+
+      let src;
+      if (!inLoop) {
+        src = introSequence[introIndex];
+        introIndex++;
+        if (introIndex >= introSequence.length) {
+          inLoop = true;
+        }
+      } else {
+        src = loopSequence[loopIndex % loopSequence.length];
+        loopIndex++;
+      }
+
       video.src = src;
       video.muted = !soundEnabled;
       video.loop = false;
@@ -310,8 +327,6 @@
         video.addEventListener('canplay', tryPlay, { once: true });
         video.load();
       }
-
-      seqIndex++;
     }
 
     video.addEventListener('ended', () => {
@@ -344,7 +359,9 @@
             soundBtn.style.display = 'block';
             sequenceStarted = true;
             sequenceEndTime = Date.now() + 20 * 60 * 1000;
-            seqIndex = 0;
+            introIndex = 0;
+            loopIndex = 0;
+            inLoop = false;
             playNext();
           }, 3000);
         }, 3000);
