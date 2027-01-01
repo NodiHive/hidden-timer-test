@@ -173,6 +173,22 @@
       font-weight: 500;
       z-index: 3;
     }
+    .sound-btn {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 4;
+      padding: 12px 24px;
+      background: rgba(0, 200, 100, 0.9);
+      color: #0a0a0a;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: none;
+    }
     .bottom-bar {
       height: 72px;
       background: #2d2d30;
@@ -236,6 +252,7 @@
         <div class="zoom-window">
           <div id="connecting" class="connecting-overlay">Now connecting...</div>
           <video id="main-video" playsinline muted></video>
+          <button id="sound-btn" class="sound-btn">Click to enable sound</button>
           <div class="name-tag">Dr Smiley</div>
         </div>
       </div>
@@ -258,6 +275,7 @@
     const scene = document.getElementById('scene');
     const connecting = document.getElementById('connecting');
     const video = document.getElementById('main-video');
+    const soundBtn = document.getElementById('sound-btn');
 
     const sequence = [
       'Time_now.mp4',
@@ -269,6 +287,7 @@
     let seqIndex = 0;
     let sequenceStarted = false;
     let sequenceEndTime = 0;
+    let soundEnabled = false;
 
     function playNext() {
       if (Date.now() > sequenceEndTime) {
@@ -277,18 +296,11 @@
       }
       const src = sequence[seqIndex % sequence.length];
       video.src = src;
-      video.muted = true; // start muted for reliable autoplay
+      video.muted = !soundEnabled;
       video.loop = false;
 
       const tryPlay = () => {
-        video.play().then(() => {
-          // Unmute after a short delay once playback has started
-          setTimeout(() => {
-            video.muted = false;
-          }, 300);
-        }).catch(err => {
-          console.error('Play failed:', err);
-        });
+        video.play().catch(err => console.error('Play failed:', err));
       };
 
       if (video.readyState >= 2) {
@@ -303,6 +315,12 @@
 
     video.addEventListener('ended', () => {
       if (sequenceStarted) playNext();
+    });
+
+    soundBtn.addEventListener('click', () => {
+      soundEnabled = true;
+      video.muted = false;
+      soundBtn.style.display = 'none';
     });
 
     startBtn.addEventListener('click', () => {
@@ -322,6 +340,7 @@
 
           setTimeout(() => {
             connecting.style.display = 'none';
+            soundBtn.style.display = 'block';
             sequenceStarted = true;
             sequenceEndTime = Date.now() + 20 * 60 * 1000;
             seqIndex = 0;
