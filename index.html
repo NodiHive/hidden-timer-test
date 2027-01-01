@@ -150,7 +150,7 @@
       </div>
       <div class="video-area">
         <div class="zoom-window">
-          <video id="waiting" autoplay muted playsinline>
+          <video id="waiting" autoplay loop muted playsinline>
             <source src="waiting_loop.mp4" type="video/mp4">
           </video>
           <div class="name-tag">Dr Smiley</div>
@@ -186,15 +186,20 @@
 
     function playNext() {
       if (Date.now() > sequenceEndTime) {
-        // After 20 minutes, stop or just hold the last frame
         video.pause();
         return;
       }
       const src = sequence[seqIndex % sequence.length];
+      // Clear any existing sources
+      while (video.firstChild) video.removeChild(video.firstChild);
       video.src = src;
       video.muted = false;
       video.loop = false;
-      video.play().catch(() => {});
+      video.load();
+      const playPromise = video.play();
+      if (playPromise !== undefined) {
+        playPromise.catch(err => console.error('Play failed:', err));
+      }
       seqIndex++;
     }
 
@@ -213,9 +218,8 @@
       console.log('Hidden timer:', duration, 'seconds');
 
       setTimeout(() => {
-        // Timer ended — start the sequence inside the same frame
         sequenceStarted = true;
-        sequenceEndTime = Date.now() + 20 * 60 * 1000; // 20 minutes
+        sequenceEndTime = Date.now() + 20 * 60 * 1000;
         seqIndex = 0;
         playNext();
       }, duration * 1000);
