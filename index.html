@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hidden Timer</title>
+  <title>Hidden Timer (TEST)</title>
   <style>
     body {
       margin: 0;
@@ -229,7 +229,7 @@
   </style>
 </head>
 <body>
-  <button id="start">Start</button>
+  <button id="start">Start (TEST: 10s)</button>
 
   <div id="system-enabled">
     <div class="pulse-ring"><div class="pulse-dot"></div></div>
@@ -278,6 +278,7 @@
     const soundBtn = document.getElementById('sound-btn');
 
     const sequence = [
+      'Intro.mp4',
       'Time_now.mp4',
       'Good.mp4',
       'WAITING-2.MP4',
@@ -327,8 +328,8 @@
       startBtn.style.display = 'none';
       systemEnabled.style.display = 'flex';
 
-      const duration = Math.floor(Math.random() * (300 - 180 + 1)) + 180; // 3 to 5 minutes
-      console.log('Hidden timer:', Math.round(duration / 60), 'minutes');
+      const duration = 10; // TEST MODE: 10 seconds
+      console.log('TEST MODE - timer:', duration, 's');
 
       setTimeout(() => {
         systemEnabled.style.display = 'none';
