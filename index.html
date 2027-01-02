@@ -34,6 +34,9 @@
       align-items: center;
       justify-content: center;
       gap: 24px;
+      position: relative;
+      width: 100%;
+      height: 100%;
     }
     .pulse-ring {
       width: 120px;
@@ -76,6 +79,22 @@
       color: #00c864;
       text-transform: uppercase;
     }
+
+    #disable-system {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      padding: 10px 18px;
+      background: #e03e3e;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      z-index: 10;
+    }
+    #disable-system:hover { background: #c93535; }
 
     #access-underway {
       display: none;
@@ -226,12 +245,29 @@
     .leave-btn .icon {
       background: #e03e3e;
     }
+
+    #pip-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 5;
+      padding: 6px 12px;
+      background: rgba(0,0,0,0.6);
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      font-size: 12px;
+      cursor: pointer;
+      display: none;
+    }
+    #pip-btn:hover { background: rgba(0,0,0,0.8); }
   </style>
 </head>
 <body>
   <button id="start">Start</button>
 
   <div id="system-enabled">
+    <button id="disable-system">Disable System</button>
     <div class="pulse-ring"><div class="pulse-dot"></div></div>
     <div class="enabled-text">System Enabled</div>
   </div>
@@ -253,6 +289,7 @@
           <div id="connecting" class="connecting-overlay">Now connecting...</div>
           <video id="main-video" playsinline muted></video>
           <button id="sound-btn" class="sound-btn">Click to enable sound</button>
+          <button id="pip-btn">Pop out</button>
           <div class="name-tag">Dr Smiley</div>
         </div>
       </div>
@@ -271,11 +308,13 @@
   <script>
     const startBtn = document.getElementById('start');
     const systemEnabled = document.getElementById('system-enabled');
+    const disableBtn = document.getElementById('disable-system');
     const accessBtn = document.getElementById('access-underway');
     const scene = document.getElementById('scene');
     const connecting = document.getElementById('connecting');
     const video = document.getElementById('main-video');
     const soundBtn = document.getElementById('sound-btn');
+    const pipBtn = document.getElementById('pip-btn');
 
     // Play once, then loop the rest
     const introSequence = ['Intro.mp4', 'Time_now.mp4'];
@@ -294,6 +333,33 @@
     let sequenceStarted = false;
     let sequenceEndTime = 0;
     let soundEnabled = false;
+    let timerTimeout = null;
+
+    function startSequence() {
+      if (timerTimeout) {
+        clearTimeout(timerTimeout);
+        timerTimeout = null;
+      }
+      systemEnabled.style.display = 'none';
+      accessBtn.style.display = 'block';
+
+      setTimeout(() => {
+        accessBtn.style.display = 'none';
+        scene.style.display = 'block';
+
+        setTimeout(() => {
+          connecting.style.display = 'none';
+          soundBtn.style.display = 'block';
+          pipBtn.style.display = 'block';
+          sequenceStarted = true;
+          sequenceEndTime = Date.now() + 20 * 60 * 1000;
+          introIndex = 0;
+          loopIndex = 0;
+          inLoop = false;
+          playNext();
+        }, 3000);
+      }, 3000);
+    }
 
     function playNext() {
       if (Date.now() > sequenceEndTime) {
@@ -339,6 +405,22 @@
       soundBtn.style.display = 'none';
     });
 
+    pipBtn.addEventListener('click', async () => {
+      try {
+        if (document.pictureInPictureElement) {
+          await document.exitPictureInPicture();
+        } else if (video.requestPictureInPicture) {
+          await video.requestPictureInPicture();
+        }
+      } catch (err) {
+        console.error('PiP failed:', err);
+      }
+    });
+
+    disableBtn.addEventListener('click', () => {
+      startSequence();
+    });
+
     startBtn.addEventListener('click', () => {
       startBtn.style.display = 'none';
       systemEnabled.style.display = 'flex';
@@ -346,26 +428,7 @@
       const duration = Math.floor(Math.random() * (1800 - 1200 + 1)) + 1200; // 20 to 30 minutes
       console.log('Hidden timer:', Math.round(duration / 60), 'minutes');
 
-      setTimeout(() => {
-        systemEnabled.style.display = 'none';
-        accessBtn.style.display = 'block';
-
-        setTimeout(() => {
-          accessBtn.style.display = 'none';
-          scene.style.display = 'block';
-
-          setTimeout(() => {
-            connecting.style.display = 'none';
-            soundBtn.style.display = 'block';
-            sequenceStarted = true;
-            sequenceEndTime = Date.now() + 20 * 60 * 1000;
-            introIndex = 0;
-            loopIndex = 0;
-            inLoop = false;
-            playNext();
-          }, 3000);
-        }, 3000);
-      }, duration * 1000);
+      timerTimeout = setTimeout(startSequence, duration * 1000);
     });
   </script>
 </body>
